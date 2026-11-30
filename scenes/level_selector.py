@@ -34,6 +34,8 @@ class LevelSelectScene(Scene):
             self.game.load_scene("replay")
         elif command == '3':
             self.game.load_scene("map_maker")
+        elif command == '4':
+            self.game.load_scene("gameplay", args={"map":r"maps\default - default (default).rgmap"})
 
     def handle_event(self, event:pygame.Event):
         if event.type == pygame.KEYDOWN:

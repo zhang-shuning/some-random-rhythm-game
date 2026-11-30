@@ -283,6 +283,7 @@ class Scene():
     def __init__(self, game:GameController) -> None:
         '''Do not put things in the __init__ because the the object will not be fully loaded, and some lists will break'''
         self.game = game
+        self.args = game._scene_args
         self.scene_ticks = 0
 
         #Setup/internal buffers

@@ -123,6 +123,7 @@ class GameplayScene(PausableScene):
             #some janky code
             #basically, i[0] is the light sprite, i[1] is the wait object that automatically turns off the hitlight in the list
             i.append(WaitExtendable(self.game, HITLIGHT_DISABLE_TIME, i[0].stop_draw, use_unpaused_ticks=True)) # type: ignore
+        self.gameplay_objects.load_map(pathlib.Path(self.args.get('map')))
 
     def make_replay_bytearray(self) -> bytearray:
         '''Returns a bytearray containing the binary data for the replay'''

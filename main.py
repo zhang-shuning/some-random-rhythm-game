@@ -33,6 +33,7 @@ class GameController():
 
         self._next_scene_str = "main_menu"
         self._new_scene = True
+        self._scene_args = {}
         self.running = True
         self.ticks = 0
 
@@ -89,9 +90,10 @@ class GameController():
             "replay" : ReplayScene
         }
 
-    def load_scene(self, scene:str):
+    def load_scene(self, scene:str, args = {}):
         self._new_scene = True
         self._next_scene_str = scene
+        self._scene_args = args
 
     def get_scene(self):
         return self._cur_scene
