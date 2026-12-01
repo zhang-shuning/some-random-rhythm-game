@@ -34,6 +34,7 @@ class GameplayScriptManager():
         self.miss.set_volume(.6)
 
         self.note_list = [[],[],[],[]]
+        self.map = [deque(),deque(),deque(),deque()]
 
         #Score/hits
         self.score_updated = False
@@ -150,6 +151,7 @@ class GameplayScriptManager():
 
     def load_map(self, path:Path):
         '''loads a map with the file path'''
+        print("Loading map")
         if not path.exists():
             print("Map does not exist")
             self.game.load_scene("level_selector", {"Message":"Map does not exist"})
@@ -165,41 +167,49 @@ class GameplayScriptManager():
                 song_name = replay_file.read(song_name_length)
                 artist_name = replay_file.read(artist_name_length)
                 difficultly_name = replay_file.read(difficultly_name_length)
-
-                print(f"song name {song_name} artist {artist_name}, diff {difficultly_name}")
-                print(f"song name {song_name.decode()} artist {artist_name.decode()}, diff {difficultly_name.decode()}")
                 
                 md5_hash = replay_file.read(16)
                 #test hash
                 generated_hash = hashlib.md5(song_name+artist_name+difficultly_name)
 
-                if generated_hash.digest == md5_hash:
-                    print("wow hash is same")
-                else:
-                    print(f"hash is different sad\n{generated_hash.digest()}\n{md5_hash}")
-                    return
+                if generated_hash.digest() == md5_hash:
+                    print("hash does not match")
+                    self.game.load_scene("level_selector", {"message":"hash does not match"})
 
                 #data portion
                 #put the rest in memory for now (isn't the best but ehh)
                 data = []
                 while 1:
                     cur_note = []
-                    note_pos_and_type = struct.unpack(">b", replay_file.read(1))
-                    #This currently doesn't check for missing data
+                    note_pos_and_type = replay_file.read(1)
                     if note_pos_and_type == b'':
                         break
+                    note_pos_and_type = struct.unpack(">b", note_pos_and_type)
+                    #This currently doesn't check for missing data
                     if note_pos_and_type[0] >= 128: #LN:
                         cur_note.append(1)
                         cur_note.append(note_pos_and_type[0]-128)
                         ln_note = struct.unpack(">d>d", replay_file.read(16))
-                        cur_note.append(ln_note[0])
-                        cur_note.append(ln_note[1])
+                        #Time to frame
+                        cur_note.append(round(FPS_CAP*ln_note[0]))
+                        #Duration
+                        cur_note.append(ln_note[1]-ln_note[0])
                     else: #Normal note
                         cur_note.append(0)
                         cur_note.append(note_pos_and_type[0])
-                        cur_note.append(struct.unpack(">d", replay_file.read(8))[0])
-                    data.append(cur_note)
-                print(data)
+                        #Time to frame
+                        cur_note.append(round(FPS_CAP*struct.unpack(">d", replay_file.read(8))[0]))
+                    data.append(tuple(cur_note))
+                for i in data:
+                    if i[0] == 0 or i[0] == 128:
+                        self.map[0].append(i)
+                    elif i[0] == 1 or i[0] == 129:
+                        self.map[1].append(i)
+                    elif i[0] == 2 or i[0] == 130:
+                        self.map[2].append(i)
+                    elif i[0] == 3 or i[0] == 131:
+                        self.map[3].append(i)
+                print(f"map {self.map}")
 
 class JudgementTextHandler(Wait):
     '''

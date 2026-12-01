@@ -76,6 +76,17 @@ class GameplayScene(PausableScene):
         for i in self.delta_time_list:
             if i.time_passed():
                 i.run()
+        for note_list in self.gameplay_objects.map:
+            if len(note_list) == 0:
+                continue
+            if note_list[0][1] <= TIME_NEEDED + self.unpaused_ticks:
+                #Normal note
+                if note_list[0][0] < 128:
+                    Note(self.gameplay_objects, note_list[0][0]+1).draw()
+                #LN
+                else:
+                    LongNote(self.gameplay_objects, note_list[0][0]-128+1, note_list[0][2])
+                note_list.popleft()
 
     def render(self, screen):
         if self.unpaused_ticks % FRAME_FREQUENCY == 0 or (self.is_paused and self.game.ticks % FRAME_FREQUENCY == 0):
@@ -117,13 +128,18 @@ class GameplayScene(PausableScene):
         self.gameplay_objects.combo_text.draw()
         self.gameplay_objects.chart.draw()
         self.gameplay_objects.judgement_line.draw()
-        self.gameplay_objects.note_test_wrapper()
-        Wait(self.game, 1, self.gameplay_objects.note_test_wrapper, repeats=True, use_unpaused_ticks=True)
+
+        _map = self.args.get('map')
+        if _map == None:
+            self.gameplay_objects.note_test_wrapper()
+            Wait(self.game, 1, self.gameplay_objects.note_test_wrapper, repeats=True, use_unpaused_ticks=True)
+        else:
+            assert isinstance(_map, str)
+            self.gameplay_objects.load_map(pathlib.Path(_map))
         for i in self.gameplay_objects.hit_lights:
             #some janky code
             #basically, i[0] is the light sprite, i[1] is the wait object that automatically turns off the hitlight in the list
             i.append(WaitExtendable(self.game, HITLIGHT_DISABLE_TIME, i[0].stop_draw, use_unpaused_ticks=True)) # type: ignore
-        self.gameplay_objects.load_map(pathlib.Path(self.args.get('map')))
 
     def make_replay_bytearray(self) -> bytearray:
         '''Returns a bytearray containing the binary data for the replay'''
