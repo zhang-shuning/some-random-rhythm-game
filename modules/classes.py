@@ -1,6 +1,6 @@
 '''This file contains the classes used in the game!'''
 # pylint: disable=function-redefined
-from typing import Any, override
+from typing import override
 from collections.abc import Callable
 from abc import ABC, abstractmethod
 import logging

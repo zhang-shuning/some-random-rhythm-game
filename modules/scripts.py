@@ -1,12 +1,4 @@
 '''This file includes functions that are important to make stuff appear on screen'''
-import pygame
-import pathlib
-from typing import TYPE_CHECKING
-
-from modules.constants import IMAGE_FILE_EXTENSIONS
-
-if TYPE_CHECKING:
-    from main import GameController
 
 def handle_fblits(drawn_list:list):
     '''Updates fblits list from the drawn list'''
