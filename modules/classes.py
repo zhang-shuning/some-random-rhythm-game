@@ -205,7 +205,7 @@ class Wait():
         if self.repeats:
             self.needed_time+=self.delta*TPS_CAP
         else:
-            self.delta_list.remove(self)
+            self.delta_time_list.remove(self)
             del(self)
 
 class WaitExtendable(Wait):

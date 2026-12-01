@@ -18,8 +18,7 @@ if TYPE_CHECKING:
 class GameplayScriptManager():
     def __init__(self, game:GameController) -> None:
         self.scene = game.get_scene()
-        if not isinstance(self.scene, PausableScene):
-            raise ValueError("Something went wrong, GameplayScriptManager attempted to be initialized with a non-pausable scene.")
+        assert isinstance(self.scene, PausableScene)
         #init
         self.game = game
         self.jth = JudgementTextHandler(self)
@@ -220,6 +219,7 @@ class JudgementTextHandler(Wait):
         self.g_manager = g_manager
         self.game = g_manager.game
         self.scene = self.game.get_scene()
+        assert isinstance(self.scene, PausableScene)
 
         self.q = deque()
         self.to_stop_drawing = -1
