@@ -187,7 +187,6 @@ class GameplayScriptManager():
                     note_pos_and_type = struct.unpack(">b", note_pos_and_type)
                     #This currently doesn't check for missing data
                     if note_pos_and_type[0] >= 128: #LN:
-                        cur_note.append(1)
                         cur_note.append(note_pos_and_type[0]-128)
                         ln_note = struct.unpack(">d>d", replay_file.read(16))
                         #Time to frame
@@ -195,7 +194,6 @@ class GameplayScriptManager():
                         #Duration
                         cur_note.append(ln_note[1]-ln_note[0])
                     else: #Normal note
-                        cur_note.append(0)
                         cur_note.append(note_pos_and_type[0])
                         #Time to frame
                         cur_note.append(round(FPS_CAP*struct.unpack(">d", replay_file.read(8))[0]))
