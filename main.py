@@ -3,13 +3,14 @@
 import time
 import pygame
 import pathlib
+import sqlite3
 
 from modules.classes import Text, Wait, Scene
 from modules.constants import *
 from modules.scripts import handle_fblits
 
 from scenes.gameplay import GameplayScene
-from scenes.level_selector import LevelSelectScene
+from scenes.level_selector_ui import LevelSelectScene
 from scenes.main_menu import MainMenuScene
 from scenes.map_maker import MapMakerScene
 from scenes.replay import ReplayScene
@@ -20,6 +21,14 @@ clock:pygame.time.Clock = pygame.time.Clock()
 
 class GameController():
     def __init__(self) -> None:
+        #DB
+        self.scores_db = sqlite3.connect("scores.db")
+
+        scores_cur = self.scores_db.cursor()
+
+        scores_cur.execute(DB_MAP_INIT)
+        scores_cur.execute(DB_SCORES_INIT)
+
         #Global lists
         self.images_dict = {} #The images dict stores all textures in the game; not dynamically loaded for now
         self.global_delta_time_list = []
@@ -152,6 +161,10 @@ class GameController():
             self.ticks+=1
 
             clock.tick(TPS_CAP)
+
+        if not self.running:
+            self.scores_db.close()
+            self.map_db.close()
 
 if __name__ == "__main__":
     GameController().run()

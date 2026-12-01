@@ -221,3 +221,4 @@ main.dist*
 main.build
 replays/
 maps/
+scores.db
