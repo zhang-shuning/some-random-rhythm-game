@@ -8,7 +8,7 @@ if ($reply -eq "y") {
     }
     $reply = Read-Host "Do you want to get the python dependancies? (y/n)"
     if ($reply -eq "y") {
-        pip -install -r requirements.txt
+        pip install -r requirements.txt
     }
     $reply = Read-Host "Deployment build (y/n)"
     if ($reply -eq "n") {
@@ -16,7 +16,7 @@ if ($reply -eq "y") {
         pause
     }
     if ($reply -eq "y") {
-        python -m nuitka --standalone --windows-console-mode=disable --deployment --include-data-dir=assets=assets --python-flag=isolated,no_asserts,no_docstrings,no_warnings --windows-icon-from-ico=assets/textures/ursina.ico --main=main.py
+        python -m nuitka --standalone --windows-console-mode=disable --deployment --include-data-dir=assets=assets --python-flag=isolated,no_asserts,no_docstrings,no_warnings --main=main.py
         pause
     }
 } else {
