@@ -4,6 +4,7 @@ import time
 import pygame
 import pathlib
 import sqlite3
+import atexit
 
 from modules.classes import Text, Wait, Scene
 from modules.constants import *
@@ -29,6 +30,7 @@ class GameController():
         scores_cur.execute(DB_MAP_INIT)
         scores_cur.execute(DB_SCORES_INIT)
 
+        atexit.register(self.__cleanup)
         #Global lists
         self.images_dict = {} #The images dict stores all textures in the game; not dynamically loaded for now
         self.global_delta_time_list = []
@@ -61,7 +63,7 @@ class GameController():
 
         self._cur_scene:Scene = Scene(self)
 
-    def _load_image(self, image_path:str|pathlib.Path, texture_name:str, transparent=False):
+    def _load_image(self, image_path:str|pathlib.Path, texture_name:str, transparent=False) -> None:
         '''Helper method that loads a single image and saves to the dictionary based from filename'''
         if not transparent:
             self.images_dict[texture_name] = pygame.image.load(image_path).convert()
@@ -99,15 +101,19 @@ class GameController():
             "replay" : ReplayScene
         }
 
+    def __cleanup(self) -> None:
+        print("Cleaning up")
+        self.scores_db.close()
+
     def load_scene(self, scene:str, args = {}):
         self._new_scene = True
         self._next_scene_str = scene
         self._scene_args = args
 
-    def get_scene(self):
+    def get_scene(self) -> Scene:
         return self._cur_scene
 
-    def run(self):
+    def run(self) -> None:
         '''Runs the main loop of the game'''
         #Main loop
         while self.running:
@@ -161,10 +167,6 @@ class GameController():
             self.ticks+=1
 
             clock.tick(TPS_CAP)
-
-        if not self.running:
-            self.scores_db.close()
-            self.map_db.close()
 
 if __name__ == "__main__":
     GameController().run()
