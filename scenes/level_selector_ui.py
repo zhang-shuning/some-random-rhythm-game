@@ -10,9 +10,6 @@ if TYPE_CHECKING:
     from main import GameController
 
 class LevelSelectScene(Scene):
-    def __init__(self, game: GameController) -> None:
-        super().__init__(game)
-
     def scene_init(self):
         self.background = Sprite(self.game, -1, (0,0), "title_image")
         self.play_button = Button(self.game, "Play", (1100,300), 10, rect_size=(500,100),
@@ -42,4 +39,4 @@ class LevelSelectScene(Scene):
         self.game.load_scene("map_maker")
 
     def goto_game(self):
-        self.game.load_scene("gameplay")
+        self.game.load_scene("map_selector")
