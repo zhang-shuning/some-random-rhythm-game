@@ -31,6 +31,7 @@ class GameController():
         scores_cur.execute(DB_SCORES_INIT)
 
         atexit.register(self.__cleanup)
+
         #Global lists
         self.images_dict = {} #The images dict stores all textures in the game; not dynamically loaded for now
         self.global_delta_time_list = []
@@ -50,6 +51,7 @@ class GameController():
 
         #Text declaration
         self.fps_text = Text(self, "this is the fps", (HORIZONTAL_SIZE, 0), 100, origin=(1,0), is_global=True)
+        self.mouse_text = Text(self, "", (HORIZONTAL_SIZE-500,0), 100, is_global=True)
 
         def _fps_wrapper():
             self.fps_text.update_and_draw_text(f"{clock.get_fps():.5f}")
@@ -132,6 +134,10 @@ class GameController():
                     for i in self.button_list:
                         if i[0].collidepoint(event.pos):
                             i[1]()
+                    if DEBUG:
+                        print(f"mouse pos {pygame.mouse.get_pos()}")
+                if DEBUG:
+                    self.mouse_text.update_and_draw_text(f"{pygame.mouse.get_pos()}")
 
                 self._cur_scene.handle_event(event)
 

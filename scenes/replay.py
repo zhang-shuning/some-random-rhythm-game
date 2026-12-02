@@ -24,10 +24,6 @@ class ReplayScene(PausableScene):
             #I shouldn't need any cleanup after quit, so I should be able to keep this
             #For all scenes
             self.game.running = False
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if DEBUG:
-                self.gameplay_objects.mouse_text.update_and_draw_text(f"{pygame.mouse.get_pos()}")
-                print(f"mouse pos {pygame.mouse.get_pos()}")
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.game.running = False

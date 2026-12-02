@@ -48,7 +48,6 @@ class GameplayScriptManager():
         self.miss_0 = 0
 
         #Text
-        self.mouse_text = Text(game, "", (HORIZONTAL_SIZE-500,0), 100)
         self.score_text = Text(game, "0", (HORIZONTAL_SIZE, 25), 100, font_size=40, origin=(1,0))
         self.acc_text = Text(game, "100.00%", (HORIZONTAL_SIZE, 60), 100, font_size=40, origin=(1,0))
         self.combo_text = Text(game, "0", (0, VERTICAL_SIZE), 100, font_size=100, origin=(0,1))
