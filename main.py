@@ -15,6 +15,7 @@ from scenes.level_selector_ui import LevelSelectScene
 from scenes.main_menu import MainMenuScene
 from scenes.map_maker import MapMakerScene
 from scenes.replay import ReplayScene
+from scenes.map_selector import MapSelectorScene
 
 #Pygame variable initialization
 screen:pygame.Surface = pygame.display.set_mode((HORIZONTAL_SIZE, VERTICAL_SIZE),pygame.FULLSCREEN | pygame.SCALED)
@@ -100,7 +101,8 @@ class GameController():
             "level_selector" : LevelSelectScene,
             "main_menu" : MainMenuScene,
             "map_maker" : MapMakerScene,
-            "replay" : ReplayScene
+            "replay" : ReplayScene,
+            "map_selector" : MapSelectorScene
         }
 
     def __cleanup(self) -> None:
