@@ -1,5 +1,6 @@
 import pathlib
 import struct
+import lzma
 from typing import TYPE_CHECKING
 
 import pygame
@@ -12,36 +13,36 @@ if TYPE_CHECKING:
     from main import GameController
 
 class GameplayScene(PausableScene):
-    def __init__(self, game: GameController) -> None:
-        super().__init__(game)
-
     def handle_event(self, event: pygame.Event):
         if event.type == pygame.QUIT:
             #I shouldn't need any cleanup after quit, so I should be able to keep this
             #For all scenes
             self.game.running = False
         if event.type == pygame.KEYDOWN:
+            if self.unpaused_ticks > 2**32-1:
+                print("time too long")
+                self.game.load_scene("map_selector")
             if event.key == pygame.K_ESCAPE:
                 self.game.running = False
             if event.key == pygame.K_d:
                 self.gameplay_objects.judge_note(0)
                 self.gameplay_objects.keypress.play()
                 self.gameplay_objects.held_notes[0] = True
-                self.input_array.append((self.unpaused_ticks, 0))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 0))
             elif event.key == pygame.K_f:
                 self.gameplay_objects.judge_note(1)
                 self.gameplay_objects.keypress.play()
                 self.gameplay_objects.held_notes[1] = True
-                self.input_array.append((self.unpaused_ticks, 1))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 1))
             elif event.key == pygame.K_j:
                 self.gameplay_objects.judge_note(2)
                 self.gameplay_objects.keypress.play()
                 self.gameplay_objects.held_notes[2] = True
-                self.input_array.append((self.unpaused_ticks, 2))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 2))
             elif event.key == pygame.K_k:
                 self.gameplay_objects.judge_note(3)
                 self.gameplay_objects.keypress.play()
-                self.input_array.append((self.unpaused_ticks, 3))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 3))
                 self.gameplay_objects.held_notes[3] = True
             elif event.key == pygame.K_z:
                 self.save_replay()
@@ -49,19 +50,19 @@ class GameplayScene(PausableScene):
             if event.key == pygame.K_d:
                 self.gameplay_objects.judge_ln_release(0)
                 self.gameplay_objects.held_notes[0] = False
-                self.input_array.append((self.unpaused_ticks, 4))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 4))
             elif event.key == pygame.K_f:
                 self.gameplay_objects.judge_ln_release(1)
                 self.gameplay_objects.held_notes[1] = False
-                self.input_array.append((self.unpaused_ticks, 5))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 5))
             elif event.key == pygame.K_j:
                 self.gameplay_objects.judge_ln_release(2)
                 self.gameplay_objects.held_notes[2] = False
-                self.input_array.append((self.unpaused_ticks, 6))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 6))
             elif event.key == pygame.K_k:
                 self.gameplay_objects.judge_ln_release(3)
                 self.gameplay_objects.held_notes[3] = False
-                self.input_array.append((self.unpaused_ticks, 7))
+                self.input_array += (struct.pack(">ib", self.unpaused_ticks, 7))
             if event.key == pygame.K_1:
                 if not self.is_paused:
                     self.gameplay_objects.pause()
@@ -117,7 +118,7 @@ class GameplayScene(PausableScene):
             self.destroy_list.clear()
 
     def scene_init(self):
-        self.input_array = []
+        self.input_array = bytearray()
         self.gameplay_objects = GameplayScriptManager(self.game)
         self.gameplay_objects.score_text.draw()
         self.gameplay_objects.acc_text.draw()
@@ -152,12 +153,10 @@ class GameplayScene(PausableScene):
         #FPS cap and TPS cap
         byte_list += struct.pack(">ii", FPS_CAP, TPS_CAP)
 
-        #Data
-        for i in self.input_array:
-            #The data is 4 bytes time, 1 byte the key
-            if i[0] > 2**32-1:
-                raise ValueError("Time is too big.")
-            byte_list += struct.pack(">ib", i[0], i[1])
+        #LZMA compression
+        #Each input is 5 bytes, so even with 1000 inputs per minute, the total size will still be small
+        #So a compression-heavy algorithm works well
+        byte_list += lzma.compress(self.input_array)
         return byte_list
 
     def save_replay(self):
