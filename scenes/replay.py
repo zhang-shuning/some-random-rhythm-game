@@ -2,6 +2,7 @@
 
 from collections import deque
 import struct
+import lzma
 
 import pygame
 import pathlib
@@ -114,12 +115,15 @@ class ReplayScene(PausableScene):
             self.replay_header["version"] = header_info[0]
             self.replay_header["fps"] = header_info[1]
             self.replay_header['tps'] = header_info[2]
+            #File version check
             if header_info[0] == 1:
-                data = f.read() #It's better to read in chunks, but effort...
+                #Get decompressed data
+                data = lzma.decompress(f.read())
                 if len(data) % 5 != 0:
                     print("Something went wong with the replay")
                     return
                 for i in range(len(data)//5):
+                    #This can be done in a more memory efficient way, without using a deque
                     cur_input = struct.unpack(">ib", data[i*5:i*5+5])
                     self.replay_remaining_inputs.append((cur_input[0], cur_input[1]))
 

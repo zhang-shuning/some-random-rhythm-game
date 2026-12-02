@@ -11,7 +11,7 @@ from modules.constants import *
 from modules.scripts import handle_fblits
 
 from scenes.gameplay import GameplayScene
-from scenes.level_selector_ui import LevelSelectScene
+from scenes.level_selector import LevelSelectScene
 from scenes.main_menu import MainMenuScene
 from scenes.map_maker import MapMakerScene
 from scenes.replay import ReplayScene

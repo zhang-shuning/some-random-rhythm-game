@@ -146,6 +146,7 @@ class GameplayScene(PausableScene):
         #Version number
         byte_list.append(1)
 
+        #The fps cap and tps cap should never be this high
         if FPS_CAP > 2**32-1:
             raise ValueError("FPS cap is too big")
         if TPS_CAP > 2**32-1:
@@ -154,8 +155,8 @@ class GameplayScene(PausableScene):
         byte_list += struct.pack(">ii", FPS_CAP, TPS_CAP)
 
         #LZMA compression
-        #Each input is 5 bytes, so even with 1000 inputs per minute, the total size will still be small
-        #So a compression-heavy algorithm works well
+        #Each input is 5 bytes, which leads to a couple kb at most
+        #So a compression-heavy algorithm shouldn't be too slow
         byte_list += lzma.compress(self.input_array)
         return byte_list
 
