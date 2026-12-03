@@ -17,9 +17,6 @@ from modules.constants import *
 REPLAY_BUFFER_AMOUNT = 8
 
 class ReplayScene(PausableScene):
-    def __init__(self, game: GameController) -> None:
-        super().__init__(game)
-
     def handle_event(self, event: pygame.Event):
         if event.type == pygame.QUIT:
             #I shouldn't need any cleanup after quit, so I should be able to keep this

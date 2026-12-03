@@ -1,17 +1,9 @@
-from typing import TYPE_CHECKING
-
 from modules.classes import *
 from modules.scripts import handle_fblits
-
-if TYPE_CHECKING:
-    from main import GameController
 
 pygame.font.init()
 
 class MainMenuScene(Scene):
-    def __init__(self, game: GameController) -> None:
-        super().__init__(game)
-
     def scene_init(self):
         self.background = Sprite(self.game, -1, (0,0), "title_image")
         self.play_button = Button(self.game, "Play Game", (1100,300), 10, rect_size=(500,100),

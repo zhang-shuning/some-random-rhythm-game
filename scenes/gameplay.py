@@ -1,16 +1,12 @@
 import pathlib
 import struct
 import lzma
-from typing import TYPE_CHECKING
 
 import pygame
 
 from scenes.gameplay_scripts import *
 from modules.scripts import handle_fblits
 from modules.classes import Wait, WaitExtendable, PausableScene
-
-if TYPE_CHECKING:
-    from main import GameController
 
 class GameplayScene(PausableScene):
     def handle_event(self, event: pygame.Event):

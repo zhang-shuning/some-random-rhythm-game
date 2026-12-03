@@ -1,13 +1,9 @@
 '''Temporary text console'''
-from typing import TYPE_CHECKING
 import pygame
 
 from modules.classes import Scene, Text
 from modules.scripts import handle_fblits
 from modules.constants import *
-
-if TYPE_CHECKING:
-    from main import GameController
 
 intro_string = '''
 This is a (hopefully) temporary text based console.
@@ -20,9 +16,6 @@ back goes back to main menu
 '''
 
 class LevelSelectScene(Scene):
-    def __init__(self, game: GameController) -> None:
-        super().__init__(game)
-
     def run_command(self, command:str):
         if command == "exit":
             self.game.running = False
