@@ -13,7 +13,7 @@ from modules.scripts import handle_fblits
 from modules.sql_strings import *
 
 from scenes.gameplay import GameplayScene
-from scenes.level_selector import LevelSelectScene
+from scenes.level_selector_ui import LevelSelectScene
 from scenes.main_menu import MainMenuScene
 from scenes.map_maker import MapMakerScene
 from scenes.replay import ReplayScene
@@ -150,6 +150,9 @@ class GameController():
             #Held keys
             keys = pygame.key.get_pressed()
             self._cur_scene.handle_held_keys(keys)
+
+            if keys[pygame.K_LCTRL] and keys[pygame.K_q]:
+                self.running = False
 
             #Get delta time events
             for i in self.global_delta_time_list:

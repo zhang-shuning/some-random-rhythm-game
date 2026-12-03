@@ -18,8 +18,6 @@ class GameplayScene(PausableScene):
             if self.unpaused_ticks > 2**32-1:
                 print("time too long")
                 self.game.load_scene("map_selector")
-            if event.key == pygame.K_ESCAPE:
-                self.game.running = False
             if event.key == pygame.K_d:
                 self.gameplay_objects.judge_note(0)
                 self.gameplay_objects.keypress.play()
@@ -59,7 +57,7 @@ class GameplayScene(PausableScene):
                 self.gameplay_objects.judge_ln_release(3)
                 self.gameplay_objects.held_notes[3] = False
                 self.input_array += (struct.pack(">ib", self.unpaused_ticks, 7))
-            if event.key == pygame.K_1:
+            if event.key == pygame.K_ESCAPE:
                 if not self.is_paused:
                     self.gameplay_objects.pause()
                 else:

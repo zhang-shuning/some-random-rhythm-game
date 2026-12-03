@@ -32,9 +32,7 @@ class LevelSelectScene(Scene):
 
     def handle_event(self, event:pygame.Event):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                self.game.running = False
-            elif event.key == pygame.K_BACKSPACE and (event.mod & pygame.KMOD_CTRL):
+            if event.key == pygame.K_BACKSPACE and (event.mod & pygame.KMOD_CTRL):
                 self.text_box.update_and_draw_text("")
             elif event.key == pygame.K_BACKSPACE:
                 self.text_box.update_and_draw_text(self.text_box.text[:-1])

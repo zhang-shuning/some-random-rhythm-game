@@ -14,11 +14,6 @@ class MapSelectorScene(Scene):
         DrawbleRect(self.game, 10, (80, 10), (720, 90), (255,0,0)).draw()
         DrawbleRect(self.game, 10, (80, 100), (720, 90), (0,255,0)).draw()
 
-    def handle_event(self, event:pygame.Event):
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                self.game.running = False
-
     def render(self, screen):
         if self.game.ticks % FRAME_FREQUENCY == 0:
             screen.fill((152,100,0))

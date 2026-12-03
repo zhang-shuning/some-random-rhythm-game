@@ -24,11 +24,9 @@ class ReplayScene(PausableScene):
             #For all scenes
             self.game.running = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                self.game.running = False
-            elif event.key == pygame.K_z:
+            if event.key == pygame.K_z:
                 pass
-            if event.key == pygame.K_1:
+            if event.key == pygame.K_ESCAPE:
                 if not self.is_paused:
                     self.gameplay_objects.pause()
                 else:
