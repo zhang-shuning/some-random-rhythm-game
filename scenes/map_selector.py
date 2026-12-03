@@ -18,3 +18,8 @@ class MapSelectorScene(Scene):
         if self.game.ticks % FRAME_FREQUENCY == 0:
             screen.fill((152,100,0))
             screen.fblits(handle_fblits(self.drawn_list))
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.game.load_scene("level_selector")

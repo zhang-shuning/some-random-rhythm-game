@@ -18,6 +18,11 @@ class LevelSelectScene(Scene):
         for element in self.elements: 
             element.draw()
 
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.back()
+
     def render(self, screen):
         if self.game.ticks % FRAME_FREQUENCY == 0:
             screen.fill((152,100,0))

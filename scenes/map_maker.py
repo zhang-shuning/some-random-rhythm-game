@@ -126,7 +126,9 @@ class MapMakerScene(Scene):
                 self.mouse_text.update_and_draw_text(f"{pygame.mouse.get_pos()}")
                 print(f"mouse pos {pygame.mouse.get_pos()}")
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_BACKSPACE and (event.mod & pygame.KMOD_CTRL):
+            if event.key == pygame.K_ESCAPE:
+                self.game.load_scene("level_selector")
+            elif event.key == pygame.K_BACKSPACE and (event.mod & pygame.KMOD_CTRL):
                 self.text_box.update_and_draw_text("")
             elif event.key == pygame.K_BACKSPACE:
                 self.text_box.update_and_draw_text(self.text_box.text[:-1])
