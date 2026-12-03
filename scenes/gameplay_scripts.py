@@ -187,6 +187,7 @@ class GameplayScriptManager():
                 #data portion
                 #put the rest in memory for now (isn't the best but ehh)
                 decompressed_data = lzma.decompress(replay_file.read())
+                print(decompressed_data.hex())
                 data = []
 
                 data_index = 0
@@ -196,6 +197,7 @@ class GameplayScriptManager():
                     if len(decompressed_data) <= data_index:
                         break
                     note_pos_and_type = decompressed_data[data_index]
+                    print(note_pos_and_type)
                     data_index+=1
                     #Checks that there is enough data remaining for current note
                     if note_pos_and_type >= 128 and len(decompressed_data) < data_index + 16:

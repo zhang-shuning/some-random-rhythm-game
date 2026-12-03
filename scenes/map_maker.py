@@ -103,7 +103,7 @@ class MapMakerScene(Scene):
                     self.response.update_and_draw_text("End time is before start time")
                     return
 
-                self.note_timing_list.append((0, int(args[1]), float(args[2]), float(args[3])))
+                self.note_timing_list.append((0, int(args[1])+128, float(args[2]), float(args[3])))
                 self.response.update_and_draw_text("Note added")
 
                 self.current_map.long_notes += 1
