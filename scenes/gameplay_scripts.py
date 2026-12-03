@@ -163,13 +163,18 @@ class GameplayScriptManager():
                 file = replay_file.read(7)
                 file_version = replay_file.read(1)
 
-                song_name_length = struct.unpack(">h", replay_file.read(2))[0]
-                artist_name_length = struct.unpack(">h", replay_file.read(2))[0]
-                difficultly_name_length = struct.unpack(">h", replay_file.read(2))[0]
-                
+                song_name_length = struct.unpack(">H", replay_file.read(2))[0]
+                artist_name_length = struct.unpack(">H", replay_file.read(2))[0]
+                difficultly_name_length = struct.unpack(">H", replay_file.read(2))[0]
+
                 song_name = replay_file.read(song_name_length)
                 artist_name = replay_file.read(artist_name_length)
                 difficultly_name = replay_file.read(difficultly_name_length)
+
+                length = struct.unpack(">d", replay_file.read(8))[0]
+                bpm = struct.unpack(">d", replay_file.read(8))[0]
+                note_amount = struct.unpack(">I", replay_file.read(4))[0]
+                ln_amount = struct.unpack(">I", replay_file.read(4))[0]
                 
                 md5_hash = replay_file.read(16)
                 #test hash
@@ -238,7 +243,7 @@ class JudgementTextHandler(Wait):
     '''
     #In run(), check if q isn't empty
     #If it is, then set the time to MINIMUM_FRAME -1
-    def __init__(self, g_manager:GameplayScriptManager) -> None:    
+    def __init__(self, g_manager:GameplayScriptManager) -> None: 
         self.g_manager = g_manager
         self.game = g_manager.game
         self.scene = self.game.get_scene()
@@ -409,7 +414,7 @@ class LongNote(AbstractNote):
         self.bottom_note = Sprite(self.game, -7, [key_x,0], 'note')
         self.top_note = Sprite(self.game, -7, [key_x, -length], 'note')
         self.middle_rect = DrawbleRect(self.game, -8, [key_x+20, NOTE_TEXTURE_HEIGHT-length],
-                                        (NOTE_TEXTURE_LENGTH-40, self.note_length), (255,255,255))
+                                        (NOTE_TEXTURE_LENGTH-40, int(self.note_length)), (255,255,255))
         #Note state
         self.note_failed = False
         self.bottom_note_scored = False

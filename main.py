@@ -10,6 +10,7 @@ import pygame
 from modules.classes import Text, Wait, Scene
 from modules.constants import *
 from modules.scripts import handle_fblits
+from modules.sql_strings import *
 
 from scenes.gameplay import GameplayScene
 from scenes.level_selector import LevelSelectScene

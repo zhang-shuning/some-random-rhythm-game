@@ -19,6 +19,7 @@ import pygame
 from modules.classes import Scene, Text
 from modules.scripts import handle_fblits
 from modules.constants import *
+from modules.sql_strings import *
 
 if TYPE_CHECKING:
     from main import GameController
@@ -43,11 +44,13 @@ class Map():
     song_name:str
     artist_name:str
     difficulty_name:str
-    bpm:int
+    bpm:float
+    last_note_time:float
+    notes:int
+    long_notes:int
     saved:bool = False
 
 def str_fits_in_u_short(n:str):
-    print(n.format("utf-8"))
     if len(n.format("utf-8")) < 2**16-1:
         return True
     return False
@@ -55,7 +58,7 @@ def str_fits_in_u_short(n:str):
 class MapMakerScene(Scene):
     def __init__(self, game: GameController) -> None:
         super().__init__(game)
-        self.current_map = Map("default", "default", "default", 180)
+        self.current_map = Map("default", "default", "default", 180, 0, 0, 0)
 
         self.note_timing_list = [] # (LN/Normal, pos, time start, (time end))
 
@@ -160,14 +163,20 @@ class MapMakerScene(Scene):
         byte_list += struct.pack(">b", 1)
 
         #Lengths for strings
-        byte_list += struct.pack(">h", len(self.current_map.song_name.encode("utf-8")))
-        byte_list += struct.pack(">h", len(self.current_map.artist_name.encode("utf-8")))
-        byte_list += struct.pack(">h", len(self.current_map.difficulty_name.encode("utf-8")))
+        byte_list += struct.pack(">H", len(self.current_map.song_name.encode("utf-8")))
+        byte_list += struct.pack(">H", len(self.current_map.artist_name.encode("utf-8")))
+        byte_list += struct.pack(">H", len(self.current_map.difficulty_name.encode("utf-8")))
 
-        #Strings
+        #String of song/artist/difficulty name
         byte_list += self.current_map.song_name.encode("utf-8")
         byte_list += self.current_map.artist_name.encode("utf-8")
         byte_list += self.current_map.difficulty_name.encode("utf-8")
+
+        #Length/BPM
+        byte_list += struct.pack(">d", self.current_map.last_note_time)
+        byte_list += struct.pack(">d", self.current_map.bpm)
+        byte_list += struct.pack(">I", self.current_map.notes)
+        byte_list += struct.pack(">I", self.current_map.long_notes)
 
         #Adds a checksum
         byte_list += hashlib.md5((self.current_map.artist_name+self.current_map.song_name+self.current_map.difficulty_name).encode("utf-8")).digest()
@@ -185,6 +194,13 @@ class MapMakerScene(Scene):
                 note_data += struct.pack(">b", i[1])
                 note_data += struct.pack(">d", i[2])
         byte_list += lzma.compress(note_data)
+
+        sql_args = (self.current_map.song_name, self.current_map.artist_name, self.current_map.difficulty_name,
+                    self.current_map.last_note_time, self.current_map.bpm, self.current_map.notes,
+                    self.current_map.long_notes)
+        self.game.scores_db.execute(STORE_MAP_SQL, (sql_args))
+        print(f"sql {STORE_MAP_SQL, (sql_args)}")
+        self.game.scores_db.commit()
 
         with open(file_path, 'wb') as f:
             f.write(byte_list)
