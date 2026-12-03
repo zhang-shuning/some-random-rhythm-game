@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 import hashlib
 import pathlib
 import struct
+import lzma
 
 import pygame
 
@@ -60,7 +61,6 @@ class MapMakerScene(Scene):
         self.note_timing_list = [] # (LN/Normal, pos, time start, (time end))
 
     def run_command(self, command:str):
-        global current_map
         args = command.split()
         if len(args) == 0:
             return
@@ -174,13 +174,18 @@ class MapMakerScene(Scene):
             byte_list += hashlib.md5((self.current_map.artist_name+self.current_map.song_name+self.current_map.difficulty_name).encode("utf-8")).digest()
 
             #Whether a note is stored as a long note or normal note is stored by the leftmost bit (+128)
+            note_data = bytearray()
             for i in self.note_timing_list:
+                #Data is compressed with lzma for compression
+                #Compression speed is fine because even with a long map, it is still gonna be in kb 
                 if i[0] == 1: # long note
-                    byte_list += struct.pack(">b", 128 + i[1])
-                    byte_list += struct.pack(">d", i[2])
-                    byte_list += struct.pack(">d", i[3])
+                    note_data += struct.pack(">b", 128 + i[1])
+                    note_data += struct.pack(">d", i[2])
+                    note_data += struct.pack(">d", i[3])
                 else:
-                    byte_list += struct.pack(">b", i[1])
-                    byte_list += struct.pack(">d", i[2])
+                    note_data += struct.pack(">b", i[1])
+                    note_data += struct.pack(">d", i[2])
+            byte_list += lzma.compress(note_data)
+            
             with open(file_path, 'wb') as f:
                 f.write(byte_list)

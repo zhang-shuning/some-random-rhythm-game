@@ -77,6 +77,7 @@ class GameplayScene(PausableScene):
             if len(note_list) == 0:
                 continue
             if note_list[0][1] <= TIME_NEEDED + self.unpaused_ticks:
+                print(note_list[0][1])
                 #Normal note
                 if note_list[0][0] < 128:
                     Note(self.gameplay_objects, note_list[0][0]+1).draw()
