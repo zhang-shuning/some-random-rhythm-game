@@ -23,7 +23,7 @@ from modules.constants import *
 if TYPE_CHECKING:
     from main import GameController
 
-intro_string = '''
+INTRO_STRING = '''
 This is a (hopefully) temporary text based console.
 So far:
 exit:  closes the program
@@ -134,7 +134,7 @@ class MapMakerScene(Scene):
 
     def scene_init(self):
         self.mouse_text = Text(self.game, "", (HORIZONTAL_SIZE-500,0), 100)
-        self.intro_text = Text(self.game, intro_string, (0,0), 10, 30)
+        self.intro_text = Text(self.game, INTRO_STRING, (0,0), 10, 30)
         self.text_box = Text(self.game, "", (700, 25), 10)
         self.response = Text(self.game, "", (0, 900), 10, font_size=60)
         self.intro_text.draw()
