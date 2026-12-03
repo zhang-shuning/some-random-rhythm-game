@@ -1,13 +1,9 @@
 '''Temporary text console'''
-from typing import TYPE_CHECKING
 import pygame
 
 from modules.classes import Scene, Text, Sprite, Button
 from modules.scripts import handle_fblits
 from modules.constants import *
-
-if TYPE_CHECKING:
-    from main import GameController
 
 class LevelSelectScene(Scene):
     def scene_init(self):
