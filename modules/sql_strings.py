@@ -40,13 +40,12 @@ CHECK_IF_MAP_EXISTS_SQL = (
 "SELECT EXISTS ("
 "SELECT 1 "
 "FROM maps "
-"WHERE artist = ? AND difficulty = ? AND length = ?"
+"WHERE name = ? AND artist = ? AND difficulty = ?"
 ");"
 )
 
-GET_MAP_SQL = (
-"SELECT map_id "
-"FROM maps "
-"WHERE artist = ? AND difficulty = ? AND length = ?"
-");"
+EDIT_MAP_SQL = (
+'UPDATE maps '
+'SET length = ?, bpm = ?, notes = ?, longnotes = ? '
+'WHERE name = ? AND artist = ? AND difficulty = ?;'
 )

@@ -83,6 +83,9 @@ class MapMakerScene(Scene):
 
                 self.note_timing_list.append((0, int(args[1]), float(args[2])))
                 self.response.update_and_draw_text("Note added")
+                self.current_map.notes += 1
+                if self.current_map.last_note_time < float(args[2]):
+                    self.current_map.last_note_time = float(args[2])
             except IndexError:
                 self.response.update_and_draw_text("IndexError: Likely not enough arguments given")
             except ValueError:
@@ -102,6 +105,10 @@ class MapMakerScene(Scene):
 
                 self.note_timing_list.append((0, int(args[1]), float(args[2]), float(args[3])))
                 self.response.update_and_draw_text("Note added")
+
+                self.current_map.long_notes += 1
+                if self.current_map.last_note_time < float(args[3]):
+                    self.current_map.last_note_time = float(args[3])
             except IndexError:
                 self.response.update_and_draw_text("IndexError: Likely not enough arguments given")
             except ValueError:
@@ -195,12 +202,26 @@ class MapMakerScene(Scene):
                 note_data += struct.pack(">d", i[2])
         byte_list += lzma.compress(note_data)
 
-        sql_args = (self.current_map.song_name, self.current_map.artist_name, self.current_map.difficulty_name,
-                    self.current_map.last_note_time, self.current_map.bpm, self.current_map.notes,
-                    self.current_map.long_notes)
-        self.game.scores_db.execute(STORE_MAP_SQL, (sql_args))
-        print(f"sql {STORE_MAP_SQL, (sql_args)}")
-        self.game.scores_db.commit()
+        cursor = self.game.scores_db.cursor()
+        #Map treated as same if song, difficulty and artist are the same
+        difficulty_info = (self.current_map.song_name, self.current_map.difficulty_name,
+                        self.current_map.artist_name)
+        map_info = (self.current_map.last_note_time,
+                self.current_map.bpm, self.current_map.notes,self.current_map.long_notes)
+        cursor.execute(CHECK_IF_MAP_EXISTS_SQL, difficulty_info)
+        result = cursor.fetchone()
+        print(f"fetchone {result}")
+
+        if result[0] == 0:
+            #Map does not exist
+            print(f"store map {difficulty_info + map_info}")
+            self.game.scores_db.execute(STORE_MAP_SQL, difficulty_info + map_info)
+            self.game.scores_db.commit()
+        else:
+            #Map already exists
+            print(f"edit map {map_info + difficulty_info}")
+            self.game.scores_db.execute(EDIT_MAP_SQL, map_info + difficulty_info)
+            self.game.scores_db.commit()
 
         with open(file_path, 'wb') as f:
             f.write(byte_list)
