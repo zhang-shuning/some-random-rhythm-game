@@ -124,7 +124,7 @@ class GameplayScene(PausableScene):
         self.gameplay_objects.judgement_line.draw()
 
         _map = self.args.get('map')
-        if _map == None:
+        if _map is None:
             self.gameplay_objects.note_test_wrapper()
             Wait(self.game, 1, self.gameplay_objects.note_test_wrapper, repeats=True, use_unpaused_ticks=True)
         else:

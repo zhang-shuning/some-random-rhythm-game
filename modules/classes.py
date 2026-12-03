@@ -1,10 +1,9 @@
 '''This file contains the classes used in the game!'''
 # pylint: disable=function-redefined
-from typing import override
+from typing import override, TYPE_CHECKING
 from collections.abc import Callable
 from abc import ABC, abstractmethod
 import logging
-from typing import TYPE_CHECKING
 
 import pygame
 
@@ -206,7 +205,7 @@ class Wait():
             self.needed_time+=self.delta*TPS_CAP
         else:
             self.delta_time_list.remove(self)
-            del(self)
+            del self
 
 class WaitExtendable(Wait):
     '''Wait class but the time when the function happens can be extended'''
@@ -252,7 +251,7 @@ class Button(Text):
         super().__init__(game, text, pos, priority, font_size, origin, text_color, bg_color)
     def update_rect(self):
         if self.cur_rect_and_func in self.rect_list:
-           self.rect_list.remove(self.cur_rect_and_func)
+            self.rect_list.remove(self.cur_rect_and_func)
         self.cur_rect_and_func = (pygame.Rect(self.pos, self.rect_size), self.on_press)
         self.rect_list.append(self.cur_rect_and_func)
     @override

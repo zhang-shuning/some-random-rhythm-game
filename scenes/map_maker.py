@@ -1,4 +1,12 @@
-'''Also text based for now.'''
+'''
+Also text based for now.
+The plan for the map is to have the file store the timings of the notes, and convert it to ticks when reading the note
+The header should include version, song, artist, difficulty name, bpm, with the id being a combination of the 3 in the DB
+Header format:
+File format ID, version, (song name bytes), song name, (artist name bytes), artist name, (difficulty name bytes) difficulty name,
+checksum (song name, artist name, difficulty name hashed together), then data
+The data should be stored as note/LN and pos in 1 byte, then the float for time start (and then time end if LN)
+'''
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 import hashlib
@@ -14,15 +22,6 @@ from modules.constants import *
 
 if TYPE_CHECKING:
     from main import GameController
-
-'''
-The plan for the map is to have the file store the timings of the notes, and convert it to ticks when reading the note
-The header should include version, song, artist, difficulty name, bpm, with the id being a combination of the 3 in the DB
-Header format:
-File format ID, version, (song name bytes), song name, (artist name bytes), artist name, (difficulty name bytes) difficulty name,
-checksum (song name, artist name, difficulty name hashed together), then data
-The data should be stored as note/LN and pos in 1 byte, then the float for time start (and then time end if LN)
-'''
 
 intro_string = '''
 This is a (hopefully) temporary text based console.
@@ -48,10 +47,10 @@ class Map():
     saved:bool = False
 
 def str_fits_in_u_short(n:str):
-        print(n.format("utf-8"))
-        if len(n.format("utf-8")) < 2**16-1:
-            return True
-        return False
+    print(n.format("utf-8"))
+    if len(n.format("utf-8")) < 2**16-1:
+        return True
+    return False
 
 class MapMakerScene(Scene):
     def __init__(self, game: GameController) -> None:
@@ -78,7 +77,7 @@ class MapMakerScene(Scene):
                 if float(args[2]) < 0:
                     self.response.update_and_draw_text("Time is negative")
                     return
-                
+
                 self.note_timing_list.append((0, int(args[1]), float(args[2])))
                 self.response.update_and_draw_text("Note added")
             except IndexError:
@@ -141,51 +140,51 @@ class MapMakerScene(Scene):
         self.intro_text.draw()
 
     def save_map(self):
-            #Ensure all strings don't go over the max length for u16
-            if not str_fits_in_u_short(self.current_map.song_name):
-                self.response.update_and_draw_text("The song name is too long (max 65535)")
-                return
-            if not str_fits_in_u_short(self.current_map.artist_name):
-                self.response.update_and_draw_text("The artist name is too long (max 65535)")
-                return
-            if not str_fits_in_u_short(self.current_map.difficulty_name):
-                self.response.update_and_draw_text("The difficulty name is too long (max 65535)")
-                return
-            
-            pathlib.Path("maps").mkdir(exist_ok=True)
-            file_name = f"{self.current_map.artist_name} - {self.current_map.song_name} ({self.current_map.difficulty_name}).rgmap"
-            file_path = pathlib.Path("maps") / file_name
-            byte_list = bytearray(b"RGMap\032\n")
+        #Ensure all strings don't go over the max length for u16
+        if not str_fits_in_u_short(self.current_map.song_name):
+            self.response.update_and_draw_text("The song name is too long (max 65535)")
+            return
+        if not str_fits_in_u_short(self.current_map.artist_name):
+            self.response.update_and_draw_text("The artist name is too long (max 65535)")
+            return
+        if not str_fits_in_u_short(self.current_map.difficulty_name):
+            self.response.update_and_draw_text("The difficulty name is too long (max 65535)")
+            return
 
-            #Version number
-            byte_list += struct.pack(">b", 1)
+        pathlib.Path("maps").mkdir(exist_ok=True)
+        file_name = f"{self.current_map.artist_name} - {self.current_map.song_name} ({self.current_map.difficulty_name}).rgmap"
+        file_path = pathlib.Path("maps") / file_name
+        byte_list = bytearray(b"RGMap\032\n")
 
-            #Lengths for strings
-            byte_list += struct.pack(">h", len(self.current_map.song_name.encode("utf-8")))
-            byte_list += struct.pack(">h", len(self.current_map.artist_name.encode("utf-8")))
-            byte_list += struct.pack(">h", len(self.current_map.difficulty_name.encode("utf-8")))
+        #Version number
+        byte_list += struct.pack(">b", 1)
 
-            #Strings
-            byte_list += self.current_map.song_name.encode("utf-8")
-            byte_list += self.current_map.artist_name.encode("utf-8")
-            byte_list += self.current_map.difficulty_name.encode("utf-8")
+        #Lengths for strings
+        byte_list += struct.pack(">h", len(self.current_map.song_name.encode("utf-8")))
+        byte_list += struct.pack(">h", len(self.current_map.artist_name.encode("utf-8")))
+        byte_list += struct.pack(">h", len(self.current_map.difficulty_name.encode("utf-8")))
 
-            #Adds a checksum
-            byte_list += hashlib.md5((self.current_map.artist_name+self.current_map.song_name+self.current_map.difficulty_name).encode("utf-8")).digest()
+        #Strings
+        byte_list += self.current_map.song_name.encode("utf-8")
+        byte_list += self.current_map.artist_name.encode("utf-8")
+        byte_list += self.current_map.difficulty_name.encode("utf-8")
 
-            #Whether a note is stored as a long note or normal note is stored by the leftmost bit (+128)
-            note_data = bytearray()
-            for i in self.note_timing_list:
-                #Data is compressed with lzma for compression
-                #Compression speed is fine because even with a long map, it is still gonna be in kb 
-                if i[0] == 1: # long note
-                    note_data += struct.pack(">b", 128 + i[1])
-                    note_data += struct.pack(">d", i[2])
-                    note_data += struct.pack(">d", i[3])
-                else:
-                    note_data += struct.pack(">b", i[1])
-                    note_data += struct.pack(">d", i[2])
-            byte_list += lzma.compress(note_data)
-            
-            with open(file_path, 'wb') as f:
-                f.write(byte_list)
+        #Adds a checksum
+        byte_list += hashlib.md5((self.current_map.artist_name+self.current_map.song_name+self.current_map.difficulty_name).encode("utf-8")).digest()
+
+        #Whether a note is stored as a long note or normal note is stored by the leftmost bit (+128)
+        note_data = bytearray()
+        for i in self.note_timing_list:
+            #Data is compressed with lzma for compression
+            #Compression speed is fine because even with a long map, it is still gonna be in kb
+            if i[0] == 1: # long note
+                note_data += struct.pack(">b", 128 + i[1])
+                note_data += struct.pack(">d", i[2])
+                note_data += struct.pack(">d", i[3])
+            else:
+                note_data += struct.pack(">b", i[1])
+                note_data += struct.pack(">d", i[2])
+        byte_list += lzma.compress(note_data)
+
+        with open(file_path, 'wb') as f:
+            f.write(byte_list)

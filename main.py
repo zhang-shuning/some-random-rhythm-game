@@ -1,10 +1,11 @@
 '''Main file for the game'''
 # pylint: disable=no-member
 import time
-import pygame
 import pathlib
 import sqlite3
 import atexit
+
+import pygame
 
 from modules.classes import Text, Wait, Scene
 from modules.constants import *
@@ -87,7 +88,7 @@ class GameController():
             if item.is_file() and item.suffix in IMAGE_FILE_EXTENSIONS:
                 print(item.name)
                 self._load_image(item, item.stem)
-        
+
         for item in transparent_texture_folder.rglob("*"):
             if item.is_file() and item.suffix in IMAGE_FILE_EXTENSIONS:
                 print(item.name)
@@ -109,9 +110,11 @@ class GameController():
         print("Cleaning up")
         self.scores_db.close()
 
-    def load_scene(self, scene:str, args = {}):
+    def load_scene(self, scene:str, args = None):
         self._new_scene = True
         self._next_scene_str = scene
+        if args is None:
+            args = {}
         self._scene_args = args
 
     def get_scene(self) -> Scene:
@@ -168,7 +171,7 @@ class GameController():
                 #Calculate how many ticks the time has gone up by
                 _ticks_to_increment = int((_cur_time-self._expected_time) / S_PER_TICK)
                 self._expected_time += _ticks_to_increment*S_PER_TICK
-            
+
             #Next tick
             #print(self.ticks, self.global_delta_time_list)
             self._cur_scene.tick()

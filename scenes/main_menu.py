@@ -13,7 +13,7 @@ class MainMenuScene(Scene):
                                    on_press=self.exit_game, rect_color=(0,100,100))
 
         self.main_menu_elements = (self.play_button, self.settings_button, self.exit_button, self.background)
-        for element in self.main_menu_elements: 
+        for element in self.main_menu_elements:
             element.draw()
 
     def handle_event(self, event:pygame.Event):

@@ -61,7 +61,7 @@ if __name__ == "__main__":
     print(EXCELLENT_TICKS)
     print(GOOD_TICKS)
     print(OK_TICKS)
-    print(BAD_TICKS)  
+    print(BAD_TICKS)
     print(MISS_TICKS)
 
 #DB

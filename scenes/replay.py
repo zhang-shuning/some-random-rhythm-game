@@ -1,11 +1,11 @@
 '''The scene of replays'''
 
 from collections import deque
+import pathlib
 import struct
 import lzma
 
 import pygame
-import pathlib
 
 from scenes.gameplay_scripts import *
 from modules.scripts import handle_fblits
@@ -13,10 +13,11 @@ from modules.classes import Wait, WaitExtendable, PausableScene
 from modules.constants import *
 
 #The replay is in the form (time, note pos)
-#0-3 for note lane 1-4, 
+#0-3 for note lane 1-4
 REPLAY_BUFFER_AMOUNT = 8
 
 class ReplayScene(PausableScene):
+    '''Scene for playing back replays'''
     def handle_event(self, event: pygame.Event):
         if event.type == pygame.QUIT:
             #I shouldn't need any cleanup after quit, so I should be able to keep this
@@ -56,7 +57,7 @@ class ReplayScene(PausableScene):
 
         for i in enumerate(self.gameplay_objects.held_notes):
             if self.gameplay_objects.held_notes[i[1]] is True:
-                self.gameplay_objects.enable_hitlight(i[0]) 
+                self.gameplay_objects.enable_hitlight(i[0])
 
     def render(self, screen):
         #Ensures that it still runs even if the game is paused
@@ -125,6 +126,7 @@ class ReplayScene(PausableScene):
                     self.replay_remaining_inputs.append((cur_input[0], cur_input[1]))
 
     def update_buffer(self):
+        '''Updates the replay buffer'''
         for _ in range(REPLAY_BUFFER_AMOUNT-len(self.replay_buffer)):
             if len(self.replay_remaining_inputs) != 0:
                 self.replay_buffer.append(self.replay_remaining_inputs[0])
