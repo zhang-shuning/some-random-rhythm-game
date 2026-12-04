@@ -17,6 +17,7 @@ class MapSelectorScene(Scene):
         self.back_button = Button(self.game, "Back", priority=10, pos=(0, 900), on_press=self.back,
                                   rect_size=(300, 180), rect_color=(0,255,0))
 
+        self.back_list = []
         self.new_rect_list = []
         self.first_pos = (-1,-1)
         self.second_pos = (0,0)
@@ -42,12 +43,19 @@ class MapSelectorScene(Scene):
             elif event.key == pygame.K_z:
                 if len(self.new_rect_list) != 0:
                     self.new_rect_list[-1].stop_draw()
+                    self.back_list.append(self.new_rect_list[-1])
                     self.new_rect_list.pop()
+            elif event.key == pygame.K_x:
+                if len(self.back_list) != 0:
+                    self.new_rect_list.append(self.back_list[-1])
+                    self.new_rect_list[-1].draw()
+                    self.back_list.pop()
         elif event.type == pygame.MOUSEBUTTONDOWN:
             self.first_pos = pygame.mouse.get_pos()
         elif event.type == pygame.MOUSEBUTTONUP:
             if self.first_pos == (-1, -1):
                 return
+            self.back_list.clear()
             self.second_pos = pygame.mouse.get_pos()
             top_left = (min(self.first_pos[0], self.second_pos[0]), min(self.first_pos[1], self.second_pos[1]))
             size = (abs(self.first_pos[0]-self.second_pos[0]), abs(self.first_pos[1]-self.second_pos[1]))
