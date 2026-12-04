@@ -83,6 +83,8 @@ class DrawbleRect(AbstractDrawable):
     def __init__(self, game:GameController, priority, pos, size:tuple[int,int]|list[int], color, is_global = False) -> None:
         self.pos=pos
         self.priority=priority
+        self.size = size
+        self.color = color
         self.rect = pygame.surface.Surface(size=size)
         self.rect.fill(color=color)
         self.to_send = [[self.rect], pos, priority]
@@ -103,6 +105,9 @@ class DrawbleRect(AbstractDrawable):
         '''Adds the entity to the draw list'''
         self.stop_draw()
         self.drawn_list.append(self.to_send)
+
+    def __repr__(self) -> str:
+        return f"DrawableRect(game, {self.priority}, {self.pos}, {self.size}, {self.color})"
 
 class Text(DrawnEntity):
     '''This class is for text on screen'''
