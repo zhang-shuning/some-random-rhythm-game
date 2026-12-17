@@ -1,5 +1,6 @@
-from modules.classes import *
+from classes.ui_elements import *
 from modules.scripts import handle_fblits
+from classes.scenes import Scene
 
 pygame.font.init()
 

@@ -1,7 +1,8 @@
 '''Temporary text console'''
 import pygame
 
-from modules.classes import Scene, Text, Sprite, Button
+from classes.scenes import Scene
+from classes.ui_elements import Text, Sprite, Button
 from modules.scripts import handle_fblits
 from modules.constants import *
 

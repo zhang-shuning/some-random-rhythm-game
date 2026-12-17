@@ -9,7 +9,8 @@ import pygame
 
 from scenes.gameplay_scripts import *
 from modules.scripts import handle_fblits
-from modules.classes import Wait, WaitExtendable, PausableScene
+from classes.waits import Wait, WaitExtendable
+from classes.scenes import PausableScene
 from modules.constants import *
 
 #The replay is in the form (time, note pos)

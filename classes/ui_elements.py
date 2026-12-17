@@ -11,7 +11,6 @@ from modules.constants import *
 
 if TYPE_CHECKING:
     from main import GameController
-    from pygame import Rect
 
 _logger = logging.getLogger(__name__)
 _logger.setLevel(logging.DEBUG)
@@ -168,80 +167,6 @@ class Sprite(DrawnEntity):
     def setup(self, entity_index=0) -> None:
         self.entities.append(self.image)
 
-class Wait():
-    '''Class that is used to run code in delta ticks'''
-    def __init__(self, game:GameController, delta, func:Callable, *args,
-                repeats=False, is_global = False, use_unpaused_ticks = False) -> None:
-        '''
-        If scene is None, then it uses the global delta time list
-        Otherwise, use the scene ticks
-        '''
-
-        if not is_global:
-            scene = game.get_scene()
-            if use_unpaused_ticks:
-                self.tick = lambda:scene.unpaused_ticks #type: ignore
-            else:
-                self.tick = lambda:scene.scene_ticks
-            self.delta_time_list = scene.delta_time_list
-            scene.delta_time_list.append(self)
-        else:
-            self.tick = lambda:game.ticks
-            self.delta_time_list = game.global_delta_time_list
-            game.global_delta_time_list.append(self)
-        self.repeats = repeats
-        self.needed_time = self.tick() + delta*TPS_CAP
-        self.func = func
-        self.args = args
-        if repeats:
-            self.delta = delta
-
-    def time_passed(self):
-        '''Returns whether the time passed yet or not'''
-        if self.tick() < self.needed_time:
-            return False
-        else:
-            return True
-
-    def run(self):
-        '''Runs the function, repeats if its on repeat'''
-        self.func(*self.args)
-        if self.repeats:
-            self.needed_time+=self.delta*TPS_CAP
-        else:
-            self.delta_time_list.remove(self)
-            del self
-
-class WaitExtendable(Wait):
-    '''Wait class but the time when the function happens can be extended'''
-    def __init__(self, game:GameController, delta, func:Callable, *args,
-                is_global = False, use_unpaused_ticks = False) -> None:
-        self.activated = False
-        super().__init__( game, delta, func, *args,
-                repeats=True, is_global = is_global, use_unpaused_ticks = use_unpaused_ticks)
-
-    def set_time(self, time:int|float=-1):
-        '''
-        Sets timer to time seconds\n
-        If it is negative, then use the default
-        '''
-        self.activated = True
-        if time < 0:
-            self.needed_time = self.delta*TPS_CAP + self.tick()
-        else:
-            self.needed_time = time*TPS_CAP + self.tick()
-
-    @override
-    def time_passed(self):
-        if self.activated:
-            return super().time_passed()
-        return False
-
-    @override
-    def run(self):
-        self.activated = False
-        self.func()
-
 class Button(Text):
     '''The function runs when the user clicks on the button.'''
     def __init__(self, game:GameController, text: str, pos: tuple[int, int], priority: int, font_size: int = 30, origin = (0,0),
@@ -274,62 +199,3 @@ class Button(Text):
         if self.cur_rect_and_func in self.rect_list:
             self.rect_list.remove(self.cur_rect_and_func)
         return super().stop_draw()
-
-class Scene():
-    '''
-    The base class for all scenes\n
-    In chronological order the methods are run in:\n
-    handle_event(event) is the event handler\n
-    handle_held_keys(keys) is the held key handler\n
-    pre_render()/render()/after_render() is meant for rendering
-    tick() increases the tick count
-    '''
-    def __init__(self, game:GameController) -> None:
-        '''Do not put things in the __init__ because the the object will not be fully loaded, and some lists will break'''
-        self.game = game
-        self.args = game._scene_args
-        self.scene_ticks = 0
-
-        #Setup/internal buffers
-        self.surface_dict = {} #The surface dict will store drawn lists
-        self.drawn_list = [] # [[surface, pos, priority]]
-        self.fblits_list = [] # list for fblits
-        self.destroy_list = [] # List of object to be destroyed at end of frame
-        self.rect_list:list[tuple[Rect, Callable[[]]]] = [] #List of buttons
-        self.delta_time_list:list[Wait] = [] #List of delta time objects
-
-    def __str__(self) -> str:
-        return f"{self.__class__.__name__}"
-
-    def scene_init(self):
-        '''Function that runs at the start of the scene, use in place of __init__'''
-
-    def handle_event(self, event):
-        '''Handles pygame events'''
-
-    def handle_held_keys(self, keys):
-        '''Handles currently held keys'''
-
-    def pre_render(self):
-        '''Runs before rendering'''
-
-    def render(self, screen):
-        '''Render function'''
-
-    def after_render(self):
-        '''Runs after rendering'''
-
-    def tick(self):
-        '''Increments the ticks'''
-        self.scene_ticks += 1
-
-class PausableScene(Scene):
-    '''Class for scenes that are pausable (likely just replay and gameplay for now)'''
-    def __init__(self, game:GameController) -> None:
-        self.unpaused_ticks = 0
-        self.is_paused = False
-        super().__init__(game)
-    def tick(self):
-        if not self.is_paused:
-            self.unpaused_ticks += 1
-        return super().tick()

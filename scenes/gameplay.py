@@ -6,7 +6,8 @@ import pygame
 
 from scenes.gameplay_scripts import *
 from modules.scripts import handle_fblits
-from modules.classes import Wait, WaitExtendable, PausableScene
+from classes.scenes import PausableScene
+from classes.waits import Wait, WaitExtendable
 
 class GameplayScene(PausableScene):
     def handle_event(self, event: pygame.Event):

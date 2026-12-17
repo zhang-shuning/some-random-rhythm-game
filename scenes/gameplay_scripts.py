@@ -9,7 +9,9 @@ from typing import override, TYPE_CHECKING
 
 import pygame
 
-from modules.classes import Wait, Text, Sprite, WaitExtendable, DrawbleRect, PausableScene, Button
+from classes.waits import WaitExtendable, Wait
+from classes.scenes import PausableScene
+from classes.ui_elements import Text, Sprite, DrawbleRect, Button
 from modules.constants import *
 
 if TYPE_CHECKING:

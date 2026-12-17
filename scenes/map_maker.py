@@ -16,7 +16,8 @@ import lzma
 
 import pygame
 
-from modules.classes import Scene, Text
+from classes.scenes import Scene
+from classes.ui_elements import Text
 from modules.scripts import handle_fblits
 from modules.constants import *
 from modules.sql_strings import *
