@@ -37,7 +37,7 @@ class MusicManager():
             time = 0
         else:
             self.offset -= rewind_sec*1000
-        print(f"cur time {time}, offset {self.offset}, thing {pygame.mixer.music.get_pos()}")
+        #print(f"cur time {time}, offset {self.offset}, thing {pygame.mixer.music.get_pos()}")
         pygame.mixer.music.set_pos(time)
 
     def forwards(self, forwards_sec:float):
@@ -45,7 +45,7 @@ class MusicManager():
             return
         cur_time = self.get_timestamp() + forwards_sec
         self.offset += forwards_sec*1000
-        print(f"cur time {cur_time}, offset {self.offset}, thing {pygame.mixer.music.get_pos()}")
+        #print(f"cur time {cur_time}, offset {self.offset}, thing {pygame.mixer.music.get_pos()}")
         pygame.mixer.music.set_pos(cur_time)
 
     def stop(self):
