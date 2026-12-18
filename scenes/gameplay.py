@@ -4,7 +4,8 @@ import lzma
 
 import pygame
 
-from scenes.gameplay_scripts import *
+from classes.gameplay_manager import *
+from classes.notes import *
 from modules.scripts import handle_fblits
 from classes.scenes import PausableScene
 from classes.waits import Wait, WaitExtendable

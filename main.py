@@ -4,8 +4,6 @@ import time
 import pathlib
 import sqlite3
 import atexit
-import tkinter
-from tkinter import filedialog
 
 import pygame
 
@@ -60,16 +58,11 @@ class GameController():
         #Text declaration
         self.fps_text = Text(self, "this is the fps", (HORIZONTAL_SIZE, 0), 100, origin=(1,0), is_global=True)
         self.mouse_text = Text(self, "", (HORIZONTAL_SIZE-500,0), 100, is_global=True)
-        self.music_time = Text(self, "", (HORIZONTAL_SIZE-500,500), 100, is_global=True)
-
-        def music_wrapper():
-            self.music_time.update_and_draw_text(str(pygame.mixer.music.get_pos()))
 
         def _fps_wrapper():
             self.fps_text.update_and_draw_text(f"{clock.get_fps():.5f}")
         self.fps_text.draw()
         Wait(self, .1, _fps_wrapper, repeats=True, is_global=True)
-        Wait(self, .1, music_wrapper, repeats=True, is_global=True)
 
         #This system checks if a note is out sync with the actual time
         self._expected_time = time.time()
@@ -77,8 +70,6 @@ class GameController():
         self._ticks_to_increment = 1
 
         self.music_manager = MusicManager()
-
-        self.music_test()
 
         self._cur_scene:Scene = Scene(self)
 
@@ -208,12 +199,6 @@ class GameController():
             self.ticks+=1
 
             clock.tick(TPS_CAP)
-
-    def music_test(self):
-        pygame.mixer.music.load(r"maps\Otis McDonald - Scarlet Fire.mp3", "mp3")
-        #self.music_manager.load_song(r"maps\Otis McDonald - Scarlet Fire.mp3")
-        self.music_manager.set_volume(.1)
-        self.music_manager.start()
 
 if __name__ == "__main__":
     GameController().run()
