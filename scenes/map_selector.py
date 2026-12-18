@@ -3,7 +3,8 @@
 from random import randint
 from scenes.gameplay_scripts import *
 from modules.scripts import handle_fblits
-from modules.classes import Scene, DrawbleRect
+from classes.ui_elements import DrawbleRect
+from classes.scenes import Scene
 
 class MapSelectorScene(Scene):
     '''Scene for map selector'''

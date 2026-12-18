@@ -153,13 +153,13 @@ class GameController():
                     if event.key == pygame.K_d:
                         print(pygame.mixer.music.get_pos())
                         self.music_manager.restart()
-                    if event.key == pygame.K_e:
+                    elif event.key == pygame.K_e:
                         print(pygame.mixer.music.get_pos())
-                    if event.key == pygame.K_f:
+                    elif event.key == pygame.K_f:
                         pygame.mixer.music.set_pos(10)
-                    if event.key == pygame.K_c:
+                    elif event.key == pygame.K_c:
                         pygame.mixer.music.rewind()
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                elif event.type == pygame.MOUSEBUTTONDOWN:
                     #Button check
                     for i in self.button_list:
                         if i[0].collidepoint(event.pos):
@@ -168,7 +168,9 @@ class GameController():
                         print(f"mouse pos {pygame.mouse.get_pos()}")
                 if DEBUG:
                     self.mouse_text.update_and_draw_text(f"{pygame.mouse.get_pos()}")
-
+                elif event.type == pygame.mixer.music.get_endevent():
+                    if self.music_manager.loop:
+                        self.music_manager.restart()
                 self._cur_scene.handle_event(event)
 
             #Held keys
